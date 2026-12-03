@@ -1,6 +1,7 @@
 """Interfaz gráfica (Tkinter) con el grid de marcaciones."""
 from __future__ import annotations
 
+import sys
 import tkinter as tk
 from datetime import datetime, time
 from pathlib import Path
@@ -37,17 +38,23 @@ class App(tk.Tk):
     # ---------------- interfaz ----------------
     def _poner_icono(self) -> None:
         """Reemplaza el ícono por defecto de Tk por el logo del proyecto."""
-        try:
-            self._icono = tk.PhotoImage(file=str(ASSETS / "icono.png"))
-            self.iconphoto(True, self._icono)  # ventana y barra de tareas
-        except tk.TclError:
-            pass  # si falta la imagen, la app funciona igual
-        ico = ASSETS / "icono.ico"
-        if ico.is_file():
+        # En Windows, sin esto la barra de tareas agrupa la ventana bajo el
+        # ícono de python.exe en lugar del ícono propio.
+        if sys.platform == "win32":
             try:
-                self.iconbitmap(default=str(ico))  # solo Windows
-            except tk.TclError:
+                import ctypes
+
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                    "upse.bitacora.marcaciones"
+                )
+            except Exception:  # noqa: BLE001
                 pass
+        ruta = ASSETS / "icono.png"
+        try:
+            self._icono = tk.PhotoImage(file=str(ruta))
+            self.iconphoto(True, self._icono)
+        except tk.TclError as e:
+            print(f"Aviso: no se pudo cargar el ícono ({ruta}): {e}", file=sys.stderr)
 
     def _construir(self) -> None:
         barra = ttk.Frame(self, padding=8)
