@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# Los reportes contienen datos personales: NO subirlos al repositorio
+*.pdf
+!docs/*.pdf
+*.xlsx
+*.csv
